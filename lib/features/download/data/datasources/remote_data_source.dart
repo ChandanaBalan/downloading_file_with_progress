@@ -12,10 +12,12 @@ class RemoteDataSource {
 
   Stream<List<int>> downloadStream(String url) async* {
     final httpClient = client.createClient();
-
     final uri = Uri.parse(url);
 
-    _request = await httpClient.getUrl(uri);
+    _request = await httpClient
+        .getUrl(uri)
+        .timeout(const Duration(seconds: 30));
+
     final response = await _request!.close();
 
     if (response.statusCode != 200) {
@@ -28,10 +30,17 @@ class RemoteDataSource {
   }
 
   Future<int?> getContentLength(String url) async {
-    final httpClient = client.createClient();
-    final request = await httpClient.headUrl(Uri.parse(url));
-    final response = await request.close();
-    return response.contentLength == -1 ? null : response.contentLength;
+    try {
+      final httpClient = client.createClient();
+      final request = await httpClient.headUrl(Uri.parse(url));
+      final response = await request.close();
+
+      return response.contentLength == -1
+          ? null
+          : response.contentLength;
+    } catch (_) {
+      return null;
+    }
   }
 
   void cancel() {

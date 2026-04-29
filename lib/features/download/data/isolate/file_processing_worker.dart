@@ -1,30 +1,34 @@
 import 'dart:isolate';
+import 'dart:typed_data';
 import 'dart:io';
 
 void fileProcessingWorker(Map<String, dynamic> message) async {
   final SendPort sendPort = message['sendPort'];
-  final String filePath = message['data'];
+  final data = message['data'];
 
   try {
-    final file = File(filePath);
+    int size;
 
-    if (!await file.exists()) {
-      sendPort.send({"error": "Corrupted"});
+    if (data is String) {
+      // Mobile
+      final file = File(data);
+      final bytes = await file.readAsBytes();
+      size = bytes.length;
+    } else if (data is Uint8List) {
+      // Web
+      size = data.length;
+    } else {
+      sendPort.send({"error": "Invalid data"});
       return;
     }
 
-    final bytes = await file.readAsBytes();
-
-    // Simulate heavy processing
     await Future.delayed(const Duration(seconds: 2));
-
-    final summary = "Processed file of size ${bytes.length} bytes";
 
     sendPort.send({
       "success": true,
-      "filePath": filePath,
-      "size": bytes.length,
-      "summary": summary,
+      "filePath": data is String ? data : "web-memory",
+      "size": size,
+      "summary": "Processed file of size $size bytes",
     });
   } catch (e) {
     sendPort.send({"error": "Processing error"});

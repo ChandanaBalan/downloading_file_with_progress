@@ -12,8 +12,7 @@ class DownloadPage extends StatelessWidget {
   const DownloadPage({super.key});
 
   /// URL MUST come from endpoint abstraction
-  String get _fileUrl =>
-      Endpoints.buildDownloadUrl("files/100Mb.dat");
+  String get _fileUrl => Endpoints.buildDownloadUrl("files/100Mb.dat");
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +37,7 @@ class DownloadPage extends StatelessWidget {
             if (state is Processing) {
               return const Center(
                 child: StatusWidget(
-                  text: "File downloaded. Processing in background...",
+                  text: "Download complete ✅\nProcessing file...",
                 ),
               );
             }

@@ -1,3 +1,4 @@
+import 'package:downloading_file_with_progress/features/download/data/datasources/local_data_source_mobile.dart';
 import 'package:get_it/get_it.dart';
 
 import '../core/network/api_client.dart';
@@ -12,6 +13,8 @@ import '../features/download/domain/usecases/process_downloaded_file_usecase.dar
 
 import '../features/download/presentation/cubit/download_cubit.dart';
 
+
+
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -20,7 +23,9 @@ Future<void> init() async {
 
   /// DATASOURCES
   sl.registerLazySingleton(() => RemoteDataSource(sl()));
-  sl.registerLazySingleton(() => LocalDataSource());
+  sl.registerLazySingleton<LocalDataSource>(
+  () => LocalDataSourceImpl(),
+);
 
   /// REPOSITORY
   sl.registerLazySingleton<DownloadRepository>(
